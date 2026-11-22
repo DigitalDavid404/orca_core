@@ -79,7 +79,7 @@ def play_part(hand, waypoints, sequence, current, wrist_idx):
         for step in range(n_steps + 1):
             alpha = interp_func(step / n_steps)
             pose = [(1 - alpha) * s + alpha * e for s, e in zip(current, target)]
-            pose[wrist_idx] = 0.0  # keeps the wrist at 0, same as the stock replay
+            #pose[wrist_idx] = 0.0  # keeps the wrist at 0, same as the stock replay
             hand.set_joint_positions(np.asarray(pose, dtype=np.float64))
 
             # Wait so each step lands on schedule.
