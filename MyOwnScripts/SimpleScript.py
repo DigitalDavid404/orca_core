@@ -62,16 +62,23 @@ parser = argparse.ArgumentParser()
 # Let orca_core add the hand options (config path etc.) to the parser.
 add_hand_arguments(parser)
 
-# parser.parse_args() reads what you typed and returns it as an object.
-# create_hand_from_args uses that to build the hand object.
-# The hand is NOT connected to the real hardware yet.
-hand = create_hand_from_args(parser.parse_args())
+# Read what you typed and keep it as an object.
+# (An object is like a Godot node: it holds data like .position or .velocity.)
+args = parser.parse_args()
 
-# load_recording(FILE) returns a pair: (file path, file contents).
-# [1] picks the second item (the contents, counting starts at 0).
-# ["waypoints"] picks the list of captured poses out of those contents.
+# Build the hand object from those arguments.
+# The hand is NOT connected to the real hardware yet.
+hand = create_hand_from_args(args)
+
+# load_recording returns a pair: (file path, file contents).
+recording = load_recording(FILE)
+
+# Take the second item of the pair, the contents (counting starts at 0).
+contents = recording[1]
+
+# From the contents, take the list of captured poses.
 # Each waypoint is a list of joint angles, one number per joint.
-waypoints = load_recording(FILE)[1]["waypoints"]
+waypoints = contents["waypoints"]
 
 # ======================================================================
 # RUN: connect, play the animation, always shut down.
@@ -89,18 +96,22 @@ try:
     # The names of all the joints, in the same order as the numbers in a waypoint.
     ids = hand.config.joint_ids
 
-    # Read where the hand is right now and store it as a numpy array.
-    # as_list(ids) turns the reading into a plain list of numbers in joint order.
-    # "current" is the starting pose for the first move, and after each move it
-    # becomes the pose we just arrived at.
-    current = np.array(hand.get_joint_position().as_list(ids))
+    # Which position in the joint list is the wrist (looked up once, used every step).
+    wrist_index = ids.index("wrist")
+
+    # Read where the hand is right now (a joint-position object).
+    position = hand.get_joint_position()
+
+    # Turn that reading into a numpy array of numbers in joint order, so we can
+    # do math on all joints at once. "current" is the starting pose for the
+    # first move, and after each move it becomes the pose we just arrived at.
+    current = np.array(position.as_list(ids))
 
     # Loop over every row in MOVES. Each time around, the four values in the
     # row are put into the four names: number, seconds, hold, easing.
     for number, seconds, hold, easing in MOVES:
 
-        # Look up the target pose. Python counts lists from 0, so waypoint 1
-        # is at position 0, which is why we subtract 1.
+        # Python counts lists from 0, so waypoint 1 is at position 0 (hence number - 1).
         target = np.array(waypoints[number - 1])
 
         # How many small steps to break this move into. Each step lasts 0.02 s
@@ -117,14 +128,12 @@ try:
             a = easing(i / steps)
 
             # Blend between the start pose and the target pose.
-            # When a = 0 the result is exactly "current".
-            # When a = 1 the result is exactly "target".
-            # In between it is a mix. numpy does this for all joints at once.
+            # When a = 0 the result is exactly "current"; when a = 1 it is exactly
+            # "target". numpy does this for all joints at once.
             pose = (1 - a) * current + a * target
 
             # Force the wrist to 0 (the stock replay does this too).
-            # ids.index("wrist") finds which position in the list is the wrist.
-            pose[ids.index("wrist")] = 0.0
+            pose[wrist_index] = 0.0
 
             # Send this pose to the hand.
             hand.set_joint_positions(pose)
