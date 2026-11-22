@@ -9,15 +9,9 @@ import argparse
 # time lets us pause the script (time.sleep) so moves happen at the right speed.
 import time
 
-# numpy is a math library. We use it because it can do math on a whole list of
-# numbers at once (like blending 17 joint angles in one line).
-# "as np" just gives it the short nickname np.
+
 import numpy as np
 
-# Two "easing" functions. Each takes a number from 0 to 1 (how far through a
-# move we are) and returns a number from 0 to 1 (how far the hand should be).
-#   ease_in_out: starts slow, speeds up, ends slow (smooth, natural).
-#   linear_interp: returns the same number it was given (constant speed).
 from orca_core.utils import ease_in_out, linear_interp
 
 # Helper functions from orca_core that handle the usual setup and cleanup:
