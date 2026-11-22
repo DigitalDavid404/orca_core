@@ -1,0 +1,153 @@
+import argparse
+import time
+
+import numpy as np
+
+from orca_core.utils import ease_in_out, linear_interp
+from orca_core.utils.cli import (
+    add_hand_arguments,
+    check_recording_matches_hand,
+    connect_hand,
+    create_hand_from_args,
+    load_recording,
+    shutdown_hand,
+)
+
+# ----------------------------------------------------------------------
+# EDIT THIS SECTION: the animation. Part 1 plays, then part 2 plays.
+# ----------------------------------------------------------------------
+
+# Each row means: "move FROM wherever the hand is now TO this waypoint".
+#   (waypoint number, seconds to get there, easing, seconds to hold after arriving)
+# Waypoint numbers start at 1 (the first pose you captured).
+# Easing is "ease_in_out" (soft start and stop) or "linear" (constant speed).
+# ---- PART 1: the whole curl recording, start to finish ----
+t = 1
+PART1_FILE = r"C:\Users\dculp\OneDrive\Documents\GitHub\orca_core\replay_sequences\CurlAnimation2_replay_sequence_20261122_110854.yaml"
+PART1_SEQUENCE = [
+    (1, 2.0*t, "ease_in_out", 1.0),
+    (2, 0.3*t, "ease_in_out", 0.01),
+    (3, 0.20*t, "linear", 0.0),
+    (4, 0.09*t, "ease_in_out", 0.0),
+    (5, 0.09*t, "ease_in_out", 0.2),
+    (6, 0.09*t, "linear", 0.5),
+]
+# Any curl waypoints beyond the rows above are played in order with this
+# timing: (seconds to get there, easing, seconds to hold after arriving).
+PART1_DEFAULT_MOVE = (0.5, "ease_in_out", 0.0)
+
+# ---- PART 2: the first test recording, from waypoint 8 to the end ----
+PART2_FILE = r"C:\Users\dculp\OneDrive\Documents\GitHub\orca_core\replay_sequences\FirstTestRecordAngles_replay_sequence_20261122_103144.yaml"
+PART2_SEQUENCE = [
+    (8, 0.4, "ease_in_out", 0.0),  # eases over from the last curl pose
+    (9, 0.4, "ease_in_out", 0.0),
+    (10, 0.5, "ease_in_out", 0.0),
+    (11, 0.6, "ease_in_out", 0.0),
+    (12, 0.5, "ease_in_out", 0.0),
+    (13, 0.49, "ease_in_out", 0.0),
+    (14, 0.6, "ease_in_out", 1.0),
+]
+
+# How often a new command is sent to the hand while moving (seconds).
+STEP_TIME = 0.02
+
+# ----------------------------------------------------------------------
+
+EASING = {"ease_in_out": ease_in_out, "linear": linear_interp}
+
+
+def check_sequence(sequence, waypoints, name):
+    """Return True if every waypoint number and easing name in the sequence is valid."""
+    for number, _, easing, _ in sequence:
+        if not 1 <= number <= len(waypoints):
+            print(f"{name}: waypoint {number} does not exist (the file has {len(waypoints)}).")
+            return False
+        if easing not in EASING:
+            print(f"{name}: unknown easing '{easing}'. Use 'ease_in_out' or 'linear'.")
+            return False
+    return True
+
+
+def play_part(hand, waypoints, sequence, current, wrist_idx):
+    """Play one sequence. Returns the last pose so the next part starts from it."""
+    for number, move_time, easing, hold_time in sequence:
+        target = waypoints[number - 1]
+        interp_func = EASING[easing]
+        n_steps = max(1, int(move_time / STEP_TIME))
+        start_time = time.time()
+
+        for step in range(n_steps + 1):
+            alpha = interp_func(step / n_steps)
+            pose = [(1 - alpha) * s + alpha * e for s, e in zip(current, target)]
+            pose[wrist_idx] = 0.0  # keeps the wrist at 0, same as the stock replay
+            hand.set_joint_positions(np.asarray(pose, dtype=np.float64))
+
+            # Wait so each step lands on schedule.
+            remaining = start_time + step * STEP_TIME - time.time()
+            if remaining > 0:
+                time.sleep(remaining)
+
+        # The next move starts from this waypoint.
+        current = list(target)
+        if hold_time > 0:
+            time.sleep(hold_time)
+    return current
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Play the curl animation, then the first test from waypoint 8.")
+    add_hand_arguments(parser)
+    args = parser.parse_args()
+
+    # Load both recordings up front so a bad path or typo is caught before anything moves.
+    recording1 = load_recording(PART1_FILE)
+    recording2 = load_recording(PART2_FILE)
+    if recording1 is None or recording2 is None:
+        return 1
+    path1, data1 = recording1
+    path2, data2 = recording2
+
+    waypoints1 = data1.get("waypoints", [])
+    waypoints2 = data2.get("waypoints", [])
+    if not waypoints1 or not waypoints2:
+        print("No waypoints found in one of the replay files.")
+        return 1
+
+    # Part 1 plays every waypoint in the curl file: rows above, then the rest.
+    sequence1 = list(PART1_SEQUENCE)
+    for number in range(len(PART1_SEQUENCE) + 1, len(waypoints1) + 1):
+        sequence1.append((number, *PART1_DEFAULT_MOVE))
+
+    if not check_sequence(sequence1, waypoints1, "Part 1"):
+        return 1
+    if not check_sequence(PART2_SEQUENCE, waypoints2, "Part 2"):
+        return 1
+
+    hand = create_hand_from_args(args)
+    try:
+        connect_hand(hand)
+        hand.init_joints()
+        check_recording_matches_hand(data1.get("metadata", {}), hand)
+        check_recording_matches_hand(data2.get("metadata", {}), hand)
+
+        wrist_idx = hand.config.joint_ids.index("wrist")
+
+        # Start the first move from the hand's current pose so it eases in.
+        current = list(hand.get_joint_position().as_list(hand.config.joint_ids))
+
+        print(f"Part 1: {len(sequence1)} moves from {path1}")
+        current = play_part(hand, waypoints1, sequence1, current, wrist_idx)
+
+        print(f"Part 2: {len(PART2_SEQUENCE)} moves from {path2}")
+        play_part(hand, waypoints2, PART2_SEQUENCE, current, wrist_idx)
+
+        return 0
+    except KeyboardInterrupt:
+        print("\nAnimation interrupted.")
+        return 0
+    finally:
+        shutdown_hand(hand)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -13,7 +13,7 @@ def main() -> int:
     try:
         connect_hand(hand)
         hand.init_joints()
-        played = run_demo(hand, demo_name="main", cycles=1)
+        played = run_demo(hand, demo_name="main", cycles=4)
         print("Played poses:", played)
         return 0
     finally:
