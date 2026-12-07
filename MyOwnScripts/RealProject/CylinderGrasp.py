@@ -20,7 +20,7 @@ TARGET_FORCE = 2.2  # Newtons, per fingertip — back to the original value
 CURL_STEP = 1.0      # degrees per curl step
 STEP_TIME = 0.02     
 MAX_CURL = 30.0      # stop curling after this many extra degrees, even if no force yet
-OVERSHOOT_DEG = 5.0  # extra curl after force first hits, to cover motor lag
+OVERSHOOT_DEG = 10.0  # extra curl after force first hits, to cover motor lag
 
 
 # (waypoint number, finger to curl, or None for neutral with no force check)
@@ -30,9 +30,6 @@ SEQUENCE = [
     (3, None),  # Avoiding Block
     (4, "index"),    # Ring
     (5, "middle"),   # Pinky
-    (5, "index"),   # index
-    (5, "middle"),   # index
-    (5, "thumb"),   # index
 ]
 
 
@@ -113,10 +110,13 @@ def main() -> int:
         print("Done — back at neutral.")
         return 0
     finally:
-        input("Press Enter to continue...")
-        hand.stop_tactile_stream()
-        hand.disconnect()
-        shutdown_hand(hand)
+        print("curling extra")
+        curl_until_force(hand, 'thumb')
+        curl_until_force(hand, 'index')
+        # input("Press Enter to continue...")
+        # hand.stop_tactile_stream()
+        # hand.disconnect()
+        # shutdown_hand(hand)
 
 
 if __name__ == "__main__":

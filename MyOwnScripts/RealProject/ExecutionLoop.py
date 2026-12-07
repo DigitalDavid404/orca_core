@@ -8,8 +8,10 @@ while True:
 
     match command:
         case "touches":
-                    print("Touching the fingers...")
-                    KalamandSequenceDavid.main()
+            print("Touching the fingers 5 times...")
+            for n in range(3):
+                KalamandSequenceDavid.main()
+                print(n)
         case "pinch":
             print("Pinching the block...")
             BlockPinch.main()

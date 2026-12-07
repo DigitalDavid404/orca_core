@@ -111,10 +111,11 @@ def main() -> int:
         print("Done — back at neutral.")
         return 0
     finally:
-        #input("Press Enter to continue...")
-        hand.stop_tactile_stream()
-        hand.disconnect()
-        shutdown_hand(hand)
+        print("done")
+        # #input("Press Enter to continue...")
+        # hand.stop_tactile_stream()
+        # hand.disconnect()
+        # shutdown_hand(hand)
 
 
 if __name__ == "__main__":
