@@ -68,11 +68,11 @@ try:
 
         return False
 
-    def goToPose():
-        finger pose go to predefined pose,
-        if fingersTouchingCheck == false 
-        then pull one of the values higher until it is true
-        then stop moving that value
+    # def goToPose():
+    #     finger pose go to predefined pose,
+    #     if fingersTouchingCheck == false 
+    #     then pull one of the values higher until it is true
+    #     then stop moving that value
     
 
 
