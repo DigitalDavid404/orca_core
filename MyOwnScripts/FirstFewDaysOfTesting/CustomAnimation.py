@@ -19,7 +19,8 @@ from orca_core.utils.cli import (
 
 # The recording that holds your 14 captured waypoints.
 #REPLAY_FILE = r"C:\Users\dculp\OneDrive\Documents\GitHub\orca_core\replay_sequences\FirstTestRecordAngles_replay_sequence_20261122_103144.yaml"
-REPLAY_FILE = r"C:\Users\dculp\OneDrive\Documents\GitHub\orca_core\replay_sequences\CurlAnimation2_replay_sequence_20261122_110854.yaml"
+#REPLAY_FILE = r"C:\Users\dculp\OneDrive\Documents\GitHub\orca_core\replay_sequences\CurlAnimation2_replay_sequence_20261122_110854.yaml"
+REPLAY_FILE = r"C:\Users\dculp\OneDrive\Documents\GitHub\orca_core\replay_sequences\HighFive_replay_sequence_20261207_123157.yaml"
 # One row per move, played in order. Each row means:
 #   "move FROM wherever the hand is now TO this waypoint".
 #   (waypoint number, seconds to get there, easing, seconds to hold after arriving)
@@ -27,12 +28,12 @@ REPLAY_FILE = r"C:\Users\dculp\OneDrive\Documents\GitHub\orca_core\replay_sequen
 # Easing is "ease_in_out" (soft start and stop) or "linear" (constant speed).
 # You can repeat a waypoint, skip some, or play them in any order.
 SEQUENCE = [
-    (1, 2.0, "ease_in_out", 1.0),
+    (1, 2.0, "ease_in_out", 0.0),
     (2, 0.3, "ease_in_out", 0.01),
-    (3, 0.20, "linear", 0.0),
-    (4, 0.11, "ease_in_out", 0.0),
-    (5, 0.09, "ease_in_out", 0.2),
-    (6, 0.22, "linear", 0.0),
+    # (3, 0.20, "linear", 0.0),
+    # (4, 0.11, "ease_in_out", 0.0),
+    # (5, 0.09, "ease_in_out", 0.2),
+    # (6, 0.22, "linear", 0.0),
     #(7, 1.0, "ease_in_out", 0.0),
     #(8, 1.0, "ease_in_out", 0.0),
     #(9, 1.0, "ease_in_out", 0.0),
