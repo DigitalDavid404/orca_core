@@ -26,7 +26,7 @@ OVERSHOOT_DEG = 5.0  # extra curl after force first hits, to cover motor lag
 # (waypoint number, finger to curl, or None for neutral with no force check)
 SEQUENCE = [
     (1, None),      # Avoiding Block
-    (2, "None"),   # Avoiding Block
+    (2, None),   # Avoiding Block
     (3, "index"),  # Index to Block
     # (4, "ring"),    # Ring
     # (5, "pinky"),   # Pinky
@@ -111,6 +111,7 @@ def main() -> int:
         print("Done — back at neutral.")
         return 0
     finally:
+        input("Press Enter to continue...")
         hand.stop_tactile_stream()
         hand.disconnect()
         shutdown_hand(hand)
