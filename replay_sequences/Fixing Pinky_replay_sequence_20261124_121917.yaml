@@ -1,0 +1,40 @@
+metadata:
+  type: discrete_waypoints
+  created_at: '20261124_121956'
+  joint_ids:
+  - wrist
+  - thumb_cmc
+  - thumb_abd
+  - thumb_mcp
+  - thumb_dip
+  - index_abd
+  - index_mcp
+  - index_pip
+  - middle_abd
+  - middle_mcp
+  - middle_pip
+  - ring_abd
+  - ring_mcp
+  - ring_pip
+  - pinky_abd
+  - pinky_mcp
+  - pinky_pip
+  hand_type: right
+waypoints:
+- - 0.4755096435546875
+  - 27.12720489501953
+  - -14.504010200500488
+  - 50.342124938964844
+  - 10.154773712158203
+  - -13.814882278442383
+  - 11.764469146728516
+  - 7.7425079345703125
+  - -5.3816680908203125
+  - 8.700973510742188
+  - 16.709508895874023
+  - 4.543037414550781
+  - 8.042831420898438
+  - 11.162386894226074
+  - 18.59737777709961
+  - 29.952096939086914
+  - 70.0226821899414
